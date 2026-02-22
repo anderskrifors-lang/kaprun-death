@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Döden i Kaprun</title>
+  <!-- Removed external fonts for faster loading -->
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d0a0f;
+      color: #faf8f5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      font-weight: 300;
+    }
+    
+    /* Alpine background - Twenty Four Hotel Kaprun */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        linear-gradient(180deg, 
+          rgba(12, 10, 18, 0.1) 0%, 
+          rgba(12, 10, 18, 0.3) 25%,
+          rgba(12, 10, 18, 0.7) 55%,
+          rgba(12, 10, 18, 0.95) 85%),
+        url('/hotel-bg.jpg') center 15% / cover no-repeat;
+      z-index: 0;
+      pointer-events: none;
+    }
+    
+    /* Subtle snow overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(1px 1px at 30px 40px, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1px 1px at 80px 90px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 120px 60px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 180px 120px, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 240px 80px, rgba(255,255,255,0.5), transparent);
+      background-size: 300px 300px;
+      animation: snowfall 15s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    
+    @keyframes snowfall {
+      0% { background-position: 0 -300px; }
+      100% { background-position: 100px 300px; }
+    }
+    
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 25px 20px;
+      min-height: 100vh;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .screen {
+      display: none;
+    }
+    
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 15px rgba(0,0,0,0.5));
+    }
+    
+    h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+      color: #ffffff;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+      letter-spacing: 4px;
+      font-weight: 400;
+    }
+    
+    h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      color: #e2e8f0;
+      letter-spacing: 3px;
+      margin-bottom: 15px;
+      font-weight: 400;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 35px;
+      font-size: 0.85rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+    
+    input, button {
+      width: 100%;
+      padding: 18px 24px;
+      margin-bottom: 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-family: 'Jost', sans-serif;
+    }
+    
+    input {
+      background: rgba(255,255,255,0.06);
+      color: #faf8f5;
+      border: 1px solid rgba(212, 165, 116, 0.15);
+      backdrop-filter: blur(20px);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: rgba(212, 165, 116, 0.5);
+      box-shadow: 0 0 30px rgba(212, 165, 116, 0.15);
+      background: rgba(255,255,255,0.08);
+    }
+    
+    input::placeholder {
+      color: rgba(255,255,255,0.3);
+      font-weight: 300;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #d4a574 0%, #c49a6c 100%);
+      color: #1a1410;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 25px rgba(212, 165, 116, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 0.8rem;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 40px rgba(212, 165, 116, 0.45);
+      background: linear-gradient(135deg, #e0b485 0%, #d4a574 100%);
+    }
+    
+    button:active {
+      transform: translateY(-1px);
+    }
+    
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    button.secondary {
+      background: transparent;
+      color: #d4a574;
+      border: 1px solid rgba(212, 165, 116, 0.4);
+      box-shadow: none;
+    }
+    
+    button.secondary:hover {
+      background: rgba(212, 165, 116, 0.1);
+      border-color: rgba(212, 165, 116, 0.6);
+      box-shadow: 0 4px 20px rgba(212, 165, 116, 0.15);
+    }
+    
+    .or-divider {
+      text-align: center;
+      color: rgba(255,255,255,0.3);
+      margin: 30px 0;
+      position: relative;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 30%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    }
+    
+    .or-divider::before { left: 5%; }
+    .or-divider::after { right: 5%; }
+    
+    .game-code {
+      text-align: center;
+      font-size: 2.8rem;
+      font-weight: 400;
+      letter-spacing: 18px;
+      background: rgba(255,255,255,0.03);
+      padding: 30px 20px;
+      border-radius: 4px;
+      margin: 30px 0;
+      font-family: 'Bebas Neue', sans-serif;
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+    }
+    
+    .players-list {
+      background: rgba(255,255,255,0.03);
+      border-radius: 4px;
+      padding: 10px;
+      margin: 25px 0;
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    
+    .player-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 4px;
+      margin: 3px 0;
+      transition: all 0.3s ease;
+    }
+    
+    .player-item:hover {
+      background: rgba(255,255,255,0.05);
+    }
+    
+    .player-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 14px;
+      background: #a3d9a5;
+      box-shadow: 0 0 12px rgba(163, 217, 165, 0.5);
+    }
+    
+    .player-status.dead {
+      background: #c97b7b;
+      box-shadow: 0 0 12px rgba(201, 123, 123, 0.5);
+    }
+    
+    .player-name {
+      flex: 1;
+      color: #ffffff;
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+    
+    .player-tag {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.08);
+      padding: 5px 12px;
+      border-radius: 2px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    
+    .role-reveal {
+      text-align: center;
+      padding: 60px 30px;
+      margin: 30px 0;
+      border-radius: 4px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: subtlePulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.92; }
+    }
+    
+    .role-reveal.murderer {
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.9) 0%, rgba(50, 10, 10, 0.95) 100%);
+      box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.2), 0 30px 80px rgba(127, 29, 29, 0.4);
+      color: #ffffff;
+    }
+    
+    .role-reveal.innocent {
+      background: linear-gradient(180deg, rgba(30, 64, 100, 0.9) 0%, rgba(15, 30, 50, 0.95) 100%);
+      box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.2), 0 30px 80px rgba(30, 64, 100, 0.4);
+      color: #ffffff;
+    }
+    
+    .role-emoji {
+      display: none;
+    }
+    
+    .role-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      font-weight: 400;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+    }
+    
+    .role-hint {
+      font-family: 'Jost', sans-serif;
+      color: rgba(255,255,255,0.5);
+      margin-top: 25px;
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 1px;
+      font-style: italic;
+    }
+    
+    .tabs {
+      display: flex;
+      background: transparent;
+      margin-bottom: 25px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 15px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    
+    .tab:hover {
+      color: rgba(255,255,255,0.7);
+    }
+    
+    .tab.active {
+      color: #d4a574;
+      border-bottom-color: #d4a574;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+    
+    .murder-btn {
+      background: #7f1d1d;
+      color: #ffffff;
+      font-size: 0.85rem;
+      padding: 22px;
+      box-shadow: 0 10px 40px rgba(127, 29, 29, 0.5);
+      letter-spacing: 4px;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    
+    .murder-btn:hover {
+      background: #991b1b;
+      box-shadow: 0 15px 50px rgba(153, 27, 27, 0.6);
+      transform: translateY(-3px);
+    }
+    
+    .murder-form {
+      background: rgba(255,255,255,0.03);
+      border-radius: 4px;
+      padding: 30px;
+      margin: 25px 0;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+    
+    .murder-form label {
+      display: block;
+      margin-bottom: 10px;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    
+    .cooldown-timer {
+      text-align: center;
+      font-size: 3rem;
+      color: #ffffff;
+      margin: 25px 0;
+      font-weight: 300;
+      background: transparent;
+      padding: 30px;
+      font-family: 'Montserrat', monospace;
+      letter-spacing: 8px;
+    }
+    
+    .chat-container {
+      height: calc(100vh - 280px);
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      background: rgba(255,255,255,0.02);
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    
+    .chat-msg {
+      margin-bottom: 15px;
+      padding: 0;
+      background: transparent;
+      border-left: none;
+    }
+    
+    .chat-msg.dead {
+      opacity: 0.4;
+    }
+    
+    .chat-msg .sender {
+      font-weight: 600;
+      color: #ffffff;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+    
+    .chat-msg.dead .sender::after {
+      content: ' [eliminerad]';
+      color: rgba(255,255,255,0.25);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 1px;
+    }
+    
+    .chat-msg .text {
+      margin-top: 6px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.5;
+      font-size: 0.9rem;
+      font-weight: 300;
+    }
+    
+    .chat-input {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .chat-input input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    
+    .chat-input button {
+      width: auto;
+      padding: 18px 30px;
+      margin-bottom: 0;
+    }
+    
+    .murder-card {
+      background: rgba(127, 29, 29, 0.15);
+      border-radius: 4px;
+      padding: 25px;
+      margin: 20px 0;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.15);
+    }
+    
+    .murder-card img {
+      width: 100%;
+      border-radius: 4px;
+      margin: 15px 0;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    
+    .murder-card .victim {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: #ffffff;
+      letter-spacing: 3px;
+    }
+    
+    .murder-card .time {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.75rem;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+    
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 15px;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+    
+    .map-link:hover {
+      color: #ffffff;
+    }
+    
+    .dead-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      color: #fff;
+      animation: fadeIn 0.8s ease;
+    }
+    
+    .dead-overlay h1 {
+      font-size: 5rem;
+      margin-bottom: 30px;
+      opacity: 0.8;
+    }
+    
+    .dead-overlay h2 {
+      font-family: 'Playfair Display', serif;
+      color: #ffffff;
+      letter-spacing: 4px;
+      font-weight: 400;
+    }
+    
+    .dead-overlay .subtitle {
+      margin-top: 15px;
+    }
+    
+    .error {
+      background: rgba(127, 29, 29, 0.2);
+      color: #f87171;
+      padding: 16px 24px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.2);
+    }
+    
+    select {
+      width: 100%;
+      padding: 18px 24px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(212, 165, 116, 0.15);
+      border-radius: 4px;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.06);
+      color: #faf8f5;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Jost', sans-serif;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: rgba(212, 165, 116, 0.5);
+      box-shadow: 0 0 30px rgba(212, 165, 116, 0.15);
+    }
+    
+    select option {
+      background: #1a1410;
+      color: #faf8f5;
+    }
+    
+    .camera-preview {
+      width: 100%;
+      max-height: 280px;
+      border-radius: 4px;
+      margin: 15px 0;
+      object-fit: cover;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+    
+    input[type="file"] {
+      padding: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(255,255,255,0.15);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+    }
+    
+    input[type="file"]:hover {
+      border-color: rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.05);
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.15);
+      border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255,255,255,0.25);
+    }
+    
+    /* Additional polish */
+    ::selection {
+      background: rgba(255,255,255,0.2);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+      <!-- Install prompt -->
+      <div id="install-prompt" style="background: rgba(212,165,116,0.15); border: 1px solid rgba(212,165,116,0.3); border-radius: 4px; padding: 15px 20px; margin-bottom: 25px; display: none;">
+        <div style="font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 2px; margin-bottom: 8px;">INSTALLERA APPEN</div>
+        <div id="install-ios" style="display: none; font-size: 0.8rem; color: rgba(250,248,245,0.7); line-height: 1.5;">
+          Tryck på <strong style="color: #d4a574;">Dela</strong>-knappen ↑ och välj <strong style="color: #d4a574;">"Lägg till på hemskärmen"</strong>
+        </div>
+        <div id="install-android" style="display: none; font-size: 0.8rem; color: rgba(250,248,245,0.7); line-height: 1.5;">
+          Tryck på <strong style="color: #d4a574;">⋮ menyn</strong> och välj <strong style="color: #d4a574;">"Installera app"</strong>
+        </div>
+        <button id="install-btn" style="display: none; margin-top: 10px; padding: 12px 25px; font-size: 0.75rem;">INSTALLERA</button>
+        <button onclick="document.getElementById('install-prompt').style.display='none'" style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); padding: 8px 15px; font-size: 0.65rem; margin-top: 10px;">STÄNG</button>
+      </div>
+      
+      <div style="margin: 60px 0 55px; text-align: center;">
+        <div style="font-family: 'Jost', sans-serif; font-size: 0.65rem; letter-spacing: 4px; color: rgba(212,165,116,0.8); margin-bottom: 25px; text-transform: uppercase; font-weight: 300;">Kaprun · 2026</div>
+        <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 4rem; margin: 0; font-weight: 400; letter-spacing: 6px; color: #faf8f5; line-height: 0.9;">DÖDEN</h2>
+        <div style="font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 10px; color: rgba(250,248,245,0.7); margin: 5px 0 30px; font-weight: 400;">I KAPRUN</div>
+        <div style="width: 40px; height: 2px; background: #d4a574; margin: 0 auto;"></div>
+        <p style="font-family: 'Jost', sans-serif; font-size: 0.85rem; margin-top: 30px; font-style: italic; font-weight: 300; color: rgba(250,248,245,0.45); letter-spacing: 1px;">Någon i sällskapet är en mördare</p>
+      </div>
+      
+      <input type="text" id="player-name" placeholder="Ditt namn" maxlength="20">
+      
+      <button id="create-btn">Skapa nytt spel</button>
+      
+      <div class="or-divider">— eller —</div>
+      
+      <input type="text" id="game-code-input" placeholder="Spelkod (6 tecken)" maxlength="6" style="text-transform: uppercase;">
+      <button id="join-btn" class="secondary">Gå med i spel</button>
+      
+      <div id="error-msg" class="error hidden"></div>
+    </div>
+    
+    <!-- Lobby Screen -->
+    <div id="lobby-screen" class="screen">
+      <h2>Väntar på spelare...</h2>
+      
+      <div class="game-code" id="lobby-code"></div>
+      <p class="subtitle">Dela koden med dina vänner!</p>
+      
+      <div class="players-list" id="lobby-players"></div>
+      
+      <button id="start-game-btn" class="hidden">Starta spelet</button>
+      <p id="waiting-msg" class="subtitle">Väntar på att värden ska starta...</p>
+    </div>
+    
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+      <div class="role-reveal" id="role-reveal">
+        <div class="role-emoji" id="role-emoji"></div>
+        <div class="role-text" id="role-text"></div>
+        <div class="role-hint" id="role-hint"></div>
+      </div>
+      
+      <div class="tabs">
+        <div class="tab active" data-tab="players">Spelare</div>
+        <div class="tab" data-tab="murder">Agera</div>
+        <div class="tab" data-tab="feed">Händelser</div>
+        <div class="tab" data-tab="chat">Alibi</div>
+      </div>
+      
+      <!-- Players Tab -->
+      <div id="players-tab" class="tab-content active">
+        <div class="players-list" id="game-players"></div>
+      </div>
+      
+      <!-- Murder Tab (only for murderer) -->
+      <div id="murder-tab" class="tab-content">
+        <div id="murder-controls">
+          <div id="cooldown-display" class="hidden">
+            <p class="subtitle">Vänta innan du kan mörda igen:</p>
+            <div class="cooldown-timer" id="cooldown-timer">--:--</div>
+          </div>
+          
+          <div id="murder-form-container">
+            <div class="murder-form">
+              <label>Välj offer:</label>
+              <select id="victim-select">
+                <option value="">-- Välj offer --</option>
+              </select>
+              
+              <label>Beskriv mordet:</label>
+              <input type="text" id="death-type" placeholder="T.ex. Skjuten i liften, Förgiftad i baren..." maxlength="100" style="margin-bottom: 16px;">
+              
+              <label>Ta bevis-foto (valfritt):</label>
+              <input type="file" id="photo-input" accept="image/*" capture="environment">
+              <img id="photo-preview" class="camera-preview hidden">
+              
+              <button id="commit-murder-btn" class="murder-btn" disabled>
+                Eliminera
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div id="not-murderer" class="hidden">
+          <p class="subtitle">Du är oskyldig... eller?</p>
+        </div>
+      </div>
+      
+      <!-- Feed Tab -->
+      <div id="feed-tab" class="tab-content">
+        <h3 style="margin-bottom: 20px; font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: rgba(250,248,245,0.5);">Händelserapport</h3>
+        <div id="murder-feed">
+          <p class="subtitle" style="font-style: italic;">Inga händelser rapporterade</p>
+        </div>
+      </div>
+      
+      <!-- Chat Tab -->
+      <div id="chat-tab" class="tab-content">
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input">
+            <input type="text" id="chat-input" placeholder="Skriv ditt alibi...">
+            <button id="send-chat-btn">Skicka</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Dead Overlay -->
+    <div id="dead-overlay" class="dead-overlay hidden">
+      <div style="width: 60px; height: 1px; background: rgba(255,255,255,0.3); margin-bottom: 40px;"></div>
+      <h2 style="font-weight: 300; letter-spacing: 8px; font-size: 1.4rem;">ELIMINERAD</h2>
+      <p class="subtitle" style="font-style: italic; margin: 25px 0 40px;">Du kan fortfarande följa händelserna</p>
+      <button id="dismiss-dead-btn" style="width: auto; padding: 18px 50px;">Fortsätt</button>
+    </div>
+    
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen">
+      <div style="width: 40px; height: 1px; background: #d4a574; margin: 60px auto 40px;"></div>
+      <h2 id="gameover-text" style="font-weight: 300; letter-spacing: 6px;">Spelet är slut</h2>
+      <p id="gameover-details" class="subtitle" style="margin: 25px 0 40px;"></p>
+      <button id="new-game-btn">Nytt spel</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+  <script>
+    // Register service worker for PWA
+    if (false && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registered'))
+        .catch(err => console.log('SW failed:', err));
+    }
+    
+    // Show install prompt based on device
+    (function() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isAndroid = /Android/.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      const dismissed = localStorage.getItem('installPromptDismissed');
+      
+      if (!isStandalone && !dismissed) {
+        const prompt = document.getElementById('install-prompt');
+        prompt.style.display = 'block';
+        
+        if (isIOS) {
+          document.getElementById('install-ios').style.display = 'block';
+        } else if (isAndroid) {
+          document.getElementById('install-android').style.display = 'block';
+        } else {
+          document.getElementById('install-ios').style.display = 'block';
+          document.getElementById('install-android').style.display = 'block';
+        }
+      }
+      
+      // Handle native install prompt (Chrome/Edge)
+      let deferredPrompt;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const btn = document.getElementById('install-btn');
+        btn.style.display = 'inline-block';
+        document.getElementById('install-ios').style.display = 'none';
+        document.getElementById('install-android').style.display = 'none';
+        
+        btn.addEventListener('click', () => {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choice) => {
+            if (choice.outcome === 'accepted') {
+              document.getElementById('install-prompt').style.display = 'none';
+            }
+            deferredPrompt = null;
+          });
+        });
+      });
+      
+      // Remember if dismissed
+      document.querySelector('#install-prompt button:last-child')?.addEventListener('click', () => {
+        localStorage.setItem('installPromptDismissed', 'true');
+      });
+    })();
+  </script>
+</body>
+</html>

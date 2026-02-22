@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: kaprun-death
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    envVars:
+      - key: XAI_API_KEY
+        sync: false
